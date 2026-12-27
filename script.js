@@ -1,6 +1,5 @@
 ```javascript
-import { initializeApp } from
-  "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
   getAuth,
@@ -11,8 +10,7 @@ import {
   updateProfile,
   setPersistence,
   browserLocalPersistence
-} from
-  "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 /* =====================================
    FIREBASE CONFIGURATION
@@ -31,21 +29,20 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
 const googleProvider = new GoogleAuthProvider();
+
 googleProvider.setCustomParameters({
   prompt: "select_account"
 });
 
-/*
-  IMPORTANT:
-  This is your supplied website URL.
-  If this is also the signup page, replace it with
-  the URL of the actual landing page after authentication.
-*/
+/* =====================================
+   WEBSITE REDIRECT
+===================================== */
 
-const REDIRECT_URL = "https://megan-five.vercel.app/";
+const REDIRECT_URL =
+  "https://sites.google.com/view/megancanon/home";
 
 /* =====================================
-   ELEMENTS
+   HTML ELEMENTS
 ===================================== */
 
 const authForm = document.getElementById("authForm");
@@ -72,7 +69,7 @@ let currentMode = "signup";
 let isProcessing = false;
 
 /* =====================================
-   MESSAGE DISPLAY
+   MESSAGES
 ===================================== */
 
 function showMessage(text, type = "error") {
@@ -86,36 +83,33 @@ function clearMessage() {
 }
 
 /* =====================================
-   BUTTON LOADING
+   LOADING STATE
 ===================================== */
 
-function setLoading(loading, text = "") {
+function setLoading(loading) {
   isProcessing = loading;
 
   submitBtn.disabled = loading;
   googleBtn.disabled = loading;
+  signupTab.disabled = loading;
+  signinTab.disabled = loading;
 
   if (loading) {
-    submitBtn.textContent = text || "PLEASE WAIT...";
+    submitBtn.textContent = "PLEASE WAIT...";
     googleBtn.textContent = "Please wait...";
   } else {
     submitBtn.textContent =
-      currentMode === "signup"
-        ? "CREATE ACCOUNT"
-        : "SIGN IN";
+      currentMode === "signup" ? "CREATE ACCOUNT" : "SIGN IN";
 
     googleBtn.innerHTML = `
-      <img
-        src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-        alt=""
-      >
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">
       Continue with Google
     `;
   }
 }
 
 /* =====================================
-   REDIRECT
+   REDIRECT FUNCTION
 ===================================== */
 
 function redirectUser() {
@@ -123,7 +117,7 @@ function redirectUser() {
 }
 
 /* =====================================
-   SIGN UP / SIGN IN SWITCH
+   SWITCH SIGN UP / SIGN IN
 ===================================== */
 
 function switchMode(mode) {
@@ -162,16 +156,11 @@ function switchMode(mode) {
   authForm.reset();
 }
 
-signupTab.addEventListener("click", () => {
-  switchMode("signup");
-});
-
-signinTab.addEventListener("click", () => {
-  switchMode("signin");
-});
+signupTab.addEventListener("click", () => switchMode("signup"));
+signinTab.addEventListener("click", () => switchMode("signin"));
 
 /* =====================================
-   PASSWORD SHOW / HIDE
+   SHOW / HIDE PASSWORD
 ===================================== */
 
 document.querySelectorAll(".toggle-password").forEach(button => {
@@ -180,15 +169,58 @@ document.querySelectorAll(".toggle-password").forEach(button => {
 
     if (!target) return;
 
-    const isHidden = target.type === "password";
+    const show = target.type === "password";
 
-    target.type = isHidden ? "text" : "password";
-    button.textContent = isHidden ? "HIDE" : "SHOW";
+    target.type = show ? "text" : "password";
+    button.textContent = show ? "HIDE" : "SHOW";
   });
 });
 
 /* =====================================
-   EMAIL AUTHENTICATION
+   FIREBASE ERROR MESSAGES
+===================================== */
+
+function getFriendlyError(code) {
+  const errors = {
+    "auth/email-already-in-use":
+      "An account already exists with this email. Please sign in.",
+
+    "auth/invalid-email":
+      "Please enter a valid email address.",
+
+    "auth/weak-password":
+      "Your password must contain at least 6 characters.",
+
+    "auth/user-not-found":
+      "No account was found with this email.",
+
+    "auth/wrong-password":
+      "Incorrect password. Please try again.",
+
+    "auth/invalid-credential":
+      "Your email or password is incorrect.",
+
+    "auth/popup-closed-by-user":
+      "Google sign-in was cancelled.",
+
+    "auth/popup-blocked":
+      "Your browser blocked the Google sign-in popup.",
+
+    "auth/unauthorized-domain":
+      "This domain is not authorized in Firebase Authentication.",
+
+    "auth/network-request-failed":
+      "Please check your internet connection.",
+
+    "auth/too-many-requests":
+      "Too many attempts. Please try again later."
+  };
+
+  return errors[code] || "Something went wrong. Please try again.";
+}
+
+/* =====================================
+   EMAIL SIGN UP AND SIGN IN
 ===================================== */
 
 authForm.addEventListener("submit", async event => {
@@ -216,7 +248,7 @@ authForm.addEventListener("submit", async event => {
     }
 
     if (userPassword.length < 6) {
-      showMessage("Your password must contain at least 6 characters.");
+      showMessage("Password must contain at least 6 characters.");
       password.focus();
       return;
     }
@@ -231,26 +263,28 @@ authForm.addEventListener("submit", async event => {
   try {
     setLoading(true);
 
-    // CREATE ACCOUNT
     if (currentMode === "signup") {
+
+      // CREATE ACCOUNT
       const credential = await createUserWithEmailAndPassword(
         auth,
         userEmail,
         userPassword
       );
 
+      // SAVE USER NAME
       await updateProfile(credential.user, {
         displayName: userName
       });
 
       showMessage(
-        "Your Maisoné account has been created successfully. Redirecting...",
+        "Your account has been created successfully! Redirecting...",
         "success"
       );
-    }
 
-    // SIGN IN
-    else {
+    } else {
+
+      // SIGN IN
       await signInWithEmailAndPassword(
         auth,
         userEmail,
@@ -263,13 +297,13 @@ authForm.addEventListener("submit", async event => {
       );
     }
 
+    // REDIRECT AFTER SUCCESSFUL AUTHENTICATION
     redirectUser();
 
   } catch (error) {
-    console.error("Authentication error:", error);
+    console.error("Email authentication error:", error);
 
     showMessage(getFriendlyError(error.code));
-
     setLoading(false);
   }
 });
@@ -286,77 +320,34 @@ googleBtn.addEventListener("click", async () => {
   try {
     setLoading(true);
 
+    // GOOGLE AUTHENTICATION
     await signInWithPopup(auth, googleProvider);
 
     showMessage(
-      "Google authentication successful. Redirecting...",
+      "Google authentication successful! Redirecting...",
       "success"
     );
 
+    // REDIRECT AFTER GOOGLE LOGIN
     redirectUser();
 
   } catch (error) {
-    console.error("Google sign-in error:", error);
+    console.error("Google authentication error:", error);
 
     showMessage(getFriendlyError(error.code));
-
     setLoading(false);
   }
 });
 
 /* =====================================
-   FRIENDLY FIREBASE ERRORS
-===================================== */
-
-function getFriendlyError(code) {
-  const errors = {
-    "auth/email-already-in-use":
-      "An account already exists with this email. Please sign in instead.",
-
-    "auth/invalid-email":
-      "Please enter a valid email address.",
-
-    "auth/weak-password":
-      "Your password is too weak. Please use at least 6 characters.",
-
-    "auth/user-not-found":
-      "No account was found with this email address.",
-
-    "auth/wrong-password":
-      "Incorrect password. Please try again.",
-
-    "auth/invalid-credential":
-      "Your email or password is incorrect.",
-
-    "auth/popup-closed-by-user":
-      "Google sign-in was cancelled.",
-
-    "auth/popup-blocked":
-      "Your browser blocked the Google sign-in popup. Allow popups and try again.",
-
-    "auth/unauthorized-domain":
-      "This website domain is not authorized in Firebase Authentication.",
-
-    "auth/network-request-failed":
-      "Network error. Please check your internet connection.",
-
-    "auth/too-many-requests":
-      "Too many attempts. Please try again later."
-  };
-
-  return errors[code] ||
-    "Something went wrong. Please try again.";
-}
-
-/* =====================================
-   INITIALIZE AUTHENTICATION
+   INITIALIZE FIREBASE SESSION
 ===================================== */
 
 async function initializeAuthentication() {
   try {
     await setPersistence(auth, browserLocalPersistence);
   } catch (error) {
-    console.error("Persistence error:", error);
+    console.error("Firebase session error:", error);
     showMessage("Unable to initialize your login session.");
   }
 }
