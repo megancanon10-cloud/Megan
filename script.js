@@ -1,6 +1,6 @@
 ```javascript
 import { initializeApp } from
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
   getAuth,
@@ -9,14 +9,14 @@ import {
   GoogleAuthProvider,
   signInWithPopup,
   updateProfile,
-  onAuthStateChanged,
   setPersistence,
   browserLocalPersistence
 } from
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-
-/* FIREBASE CONFIG */
+/* =====================================
+   FIREBASE CONFIGURATION
+===================================== */
 
 const firebaseConfig = {
   apiKey: "AIzaSyA_qdVCtlAkMmM01qUCrGjDnP2zcSUcqQA",
@@ -30,27 +30,31 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
-const provider = new GoogleAuthProvider();
-provider.setCustomParameters({
+const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({
   prompt: "select_account"
 });
 
+/*
+  IMPORTANT:
+  This is your supplied website URL.
+  If this is also the signup page, replace it with
+  the URL of the actual landing page after authentication.
+*/
 
-/* REDIRECT URL */
+const REDIRECT_URL = "https://megan-five.vercel.app/";
 
-// Replace with your actual Google Sites landing page URL.
+/* =====================================
+   ELEMENTS
+===================================== */
 
-const REDIRECT_URL = "HOME_PAGE_URL";
+const authForm = document.getElementById("authForm");
 
-
-/* ELEMENTS */
-
-const form = document.getElementById("authForm");
 const signupTab = document.getElementById("signupTab");
 const signinTab = document.getElementById("signinTab");
 
-const title = document.getElementById("formTitle");
-const subtitle = document.getElementById("formSubtitle");
+const formTitle = document.getElementById("formTitle");
+const formSubtitle = document.getElementById("formSubtitle");
 
 const nameField = document.getElementById("nameField");
 const confirmField = document.getElementById("confirmField");
@@ -64,80 +68,16 @@ const submitBtn = document.getElementById("submitBtn");
 const googleBtn = document.getElementById("googleBtn");
 const message = document.getElementById("message");
 
-let mode = "signup";
-let busy = false;
+let currentMode = "signup";
+let isProcessing = false;
 
-
-/* PERSISTENCE */
-
-await setPersistence(auth, browserLocalPersistence);
-
-
-/* AUTH STATE */
-
-onAuthStateChanged(auth, user => {
-  if (user && !busy) {
-    window.location.replace(REDIRECT_URL);
-  }
-});
-
-
-/* MODE SWITCH */
-
-function switchMode(nextMode) {
-  mode = nextMode;
-  clearMessage();
-
-  const signup = mode === "signup";
-
-  signupTab.classList.toggle("active", signup);
-  signinTab.classList.toggle("active", !signup);
-
-  nameField.classList.toggle("hidden", !signup);
-  confirmField.classList.toggle("hidden", !signup);
-
-  fullName.required = signup;
-  confirmPassword.required = signup;
-
-  password.autocomplete = signup
-    ? "new-password"
-    : "current-password";
-
-  title.textContent = signup
-    ? "Create your account"
-    : "Welcome back";
-
-  subtitle.textContent = signup
-    ? "Join Maisoné and discover a more personal way to style."
-    : "Sign in to continue your Maisoné experience.";
-
-  submitBtn.textContent = signup
-    ? "CREATE ACCOUNT"
-    : "SIGN IN";
-}
-
-signupTab.addEventListener("click", () => switchMode("signup"));
-signinTab.addEventListener("click", () => switchMode("signin"));
-
-
-/* PASSWORD VISIBILITY */
-
-document.querySelectorAll(".toggle").forEach(button => {
-  button.addEventListener("click", () => {
-    const input = document.getElementById(button.dataset.target);
-    const visible = input.type === "password";
-
-    input.type = visible ? "text" : "password";
-    button.textContent = visible ? "HIDE" : "SHOW";
-  });
-});
-
-
-/* MESSAGES */
+/* =====================================
+   MESSAGE DISPLAY
+===================================== */
 
 function showMessage(text, type = "error") {
   message.textContent = text;
-  message.className = `message ${type}`;
+  message.className = `message show ${type}`;
 }
 
 function clearMessage() {
@@ -145,101 +85,154 @@ function clearMessage() {
   message.className = "message";
 }
 
+/* =====================================
+   BUTTON LOADING
+===================================== */
 
-/* LOADING */
+function setLoading(loading, text = "") {
+  isProcessing = loading;
 
-function setLoading(loading, text) {
   submitBtn.disabled = loading;
   googleBtn.disabled = loading;
 
   if (loading) {
     submitBtn.textContent = text || "PLEASE WAIT...";
+    googleBtn.textContent = "Please wait...";
   } else {
     submitBtn.textContent =
-      mode === "signup" ? "CREATE ACCOUNT" : "SIGN IN";
+      currentMode === "signup"
+        ? "CREATE ACCOUNT"
+        : "SIGN IN";
+
+    googleBtn.innerHTML = `
+      <img
+        src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+        alt=""
+      >
+      Continue with Google
+    `;
   }
 }
 
+/* =====================================
+   REDIRECT
+===================================== */
 
-/* ERROR HANDLING */
-
-function getErrorMessage(error) {
-  const errors = {
-    "auth/email-already-in-use":
-      "This email already has an account. Please sign in instead.",
-
-    "auth/invalid-email":
-      "Please enter a valid email address.",
-
-    "auth/weak-password":
-      "Your password must contain at least 6 characters.",
-
-    "auth/user-not-found":
-      "No account was found with this email.",
-
-    "auth/invalid-credential":
-      "Incorrect email or password.",
-
-    "auth/wrong-password":
-      "Incorrect password. Please try again.",
-
-    "auth/popup-closed-by-user":
-      "Google sign-in was cancelled.",
-
-    "auth/popup-blocked":
-      "Your browser blocked the Google popup. Allow popups and try again.",
-
-    "auth/unauthorized-domain":
-      "This domain is not authorized in Firebase.",
-
-    "auth/network-request-failed":
-      "Network error. Check your internet connection.",
-
-    "auth/too-many-requests":
-      "Too many attempts. Please try again later.",
-
-    "auth/operation-not-allowed":
-      "This sign-in method is not enabled in Firebase.",
-
-    "auth/account-exists-with-different-credential":
-      "An account already exists with this email using another sign-in method."
-  };
-
-  return errors[error.code] || "Something went wrong. Please try again.";
+function redirectUser() {
+  window.location.replace(REDIRECT_URL);
 }
 
+/* =====================================
+   SIGN UP / SIGN IN SWITCH
+===================================== */
 
-/* EMAIL AUTHENTICATION */
+function switchMode(mode) {
+  if (isProcessing) return;
 
-form.addEventListener("submit", async event => {
+  currentMode = mode;
+  clearMessage();
+
+  const isSignup = mode === "signup";
+
+  signupTab.classList.toggle("active", isSignup);
+  signinTab.classList.toggle("active", !isSignup);
+
+  nameField.classList.toggle("hidden", !isSignup);
+  confirmField.classList.toggle("hidden", !isSignup);
+
+  fullName.required = isSignup;
+  confirmPassword.required = isSignup;
+
+  password.autocomplete = isSignup
+    ? "new-password"
+    : "current-password";
+
+  formTitle.textContent = isSignup
+    ? "Create an account"
+    : "Welcome back";
+
+  formSubtitle.textContent = isSignup
+    ? "Join Maisoné and discover your signature style."
+    : "Sign in to continue your Maisoné experience.";
+
+  submitBtn.textContent = isSignup
+    ? "CREATE ACCOUNT"
+    : "SIGN IN";
+
+  authForm.reset();
+}
+
+signupTab.addEventListener("click", () => {
+  switchMode("signup");
+});
+
+signinTab.addEventListener("click", () => {
+  switchMode("signin");
+});
+
+/* =====================================
+   PASSWORD SHOW / HIDE
+===================================== */
+
+document.querySelectorAll(".toggle-password").forEach(button => {
+  button.addEventListener("click", () => {
+    const target = document.getElementById(button.dataset.target);
+
+    if (!target) return;
+
+    const isHidden = target.type === "password";
+
+    target.type = isHidden ? "text" : "password";
+    button.textContent = isHidden ? "HIDE" : "SHOW";
+  });
+});
+
+/* =====================================
+   EMAIL AUTHENTICATION
+===================================== */
+
+authForm.addEventListener("submit", async event => {
   event.preventDefault();
 
-  if (busy) return;
+  if (isProcessing) return;
 
   clearMessage();
 
   const userEmail = email.value.trim();
   const userPassword = password.value;
+  const userName = fullName.value.trim();
+  const confirmValue = confirmPassword.value;
 
-  busy = true;
-  setLoading(true);
+  if (!userEmail || !userPassword) {
+    showMessage("Please complete the required fields.");
+    return;
+  }
+
+  if (currentMode === "signup") {
+    if (!userName) {
+      showMessage("Please enter your full name.");
+      fullName.focus();
+      return;
+    }
+
+    if (userPassword.length < 6) {
+      showMessage("Your password must contain at least 6 characters.");
+      password.focus();
+      return;
+    }
+
+    if (userPassword !== confirmValue) {
+      showMessage("Your passwords do not match.");
+      confirmPassword.focus();
+      return;
+    }
+  }
 
   try {
-    if (mode === "signup") {
-      const name = fullName.value.trim();
+    setLoading(true);
 
-      if (!name) {
-        throw new Error("Please enter your full name.");
-      }
-
-      if (userPassword.length < 6) {
-        throw new Error("Password must contain at least 6 characters.");
-      }
-
-      if (userPassword !== confirmPassword.value) {
-        throw new Error("Your passwords do not match.");
-      }
-
+    // CREATE ACCOUNT
+    if (currentMode === "signup") {
       const credential = await createUserWithEmailAndPassword(
         auth,
         userEmail,
@@ -247,15 +240,17 @@ form.addEventListener("submit", async event => {
       );
 
       await updateProfile(credential.user, {
-        displayName: name
+        displayName: userName
       });
 
       showMessage(
-        "Account created successfully! Redirecting...",
+        "Your Maisoné account has been created successfully. Redirecting...",
         "success"
       );
+    }
 
-    } else {
+    // SIGN IN
+    else {
       await signInWithEmailAndPassword(
         auth,
         userEmail,
@@ -263,56 +258,108 @@ form.addEventListener("submit", async event => {
       );
 
       showMessage(
-        "Welcome back! Redirecting...",
+        "Welcome back to Maisoné! Redirecting...",
         "success"
       );
     }
 
-    window.location.replace(REDIRECT_URL);
+    redirectUser();
 
   } catch (error) {
-    busy = false;
+    console.error("Authentication error:", error);
 
-    const customError =
-      error.message.startsWith("Please") ||
-      error.message.startsWith("Password") ||
-      error.message.startsWith("Your passwords");
-
-    showMessage(
-      customError ? error.message : getErrorMessage(error),
-      "error"
-    );
+    showMessage(getFriendlyError(error.code));
 
     setLoading(false);
   }
 });
 
-
-/* GOOGLE AUTHENTICATION */
+/* =====================================
+   GOOGLE SIGN IN
+===================================== */
 
 googleBtn.addEventListener("click", async () => {
-  if (busy) return;
+  if (isProcessing) return;
 
   clearMessage();
-  busy = true;
-
-  setLoading(true, "CONNECTING TO GOOGLE...");
 
   try {
-    await signInWithPopup(auth, provider);
+    setLoading(true);
+
+    await signInWithPopup(auth, googleProvider);
 
     showMessage(
-      "Google sign-in successful! Redirecting...",
+      "Google authentication successful. Redirecting...",
       "success"
     );
 
-    window.location.replace(REDIRECT_URL);
+    redirectUser();
 
   } catch (error) {
-    busy = false;
+    console.error("Google sign-in error:", error);
 
-    showMessage(getErrorMessage(error), "error");
+    showMessage(getFriendlyError(error.code));
+
     setLoading(false);
   }
 });
+
+/* =====================================
+   FRIENDLY FIREBASE ERRORS
+===================================== */
+
+function getFriendlyError(code) {
+  const errors = {
+    "auth/email-already-in-use":
+      "An account already exists with this email. Please sign in instead.",
+
+    "auth/invalid-email":
+      "Please enter a valid email address.",
+
+    "auth/weak-password":
+      "Your password is too weak. Please use at least 6 characters.",
+
+    "auth/user-not-found":
+      "No account was found with this email address.",
+
+    "auth/wrong-password":
+      "Incorrect password. Please try again.",
+
+    "auth/invalid-credential":
+      "Your email or password is incorrect.",
+
+    "auth/popup-closed-by-user":
+      "Google sign-in was cancelled.",
+
+    "auth/popup-blocked":
+      "Your browser blocked the Google sign-in popup. Allow popups and try again.",
+
+    "auth/unauthorized-domain":
+      "This website domain is not authorized in Firebase Authentication.",
+
+    "auth/network-request-failed":
+      "Network error. Please check your internet connection.",
+
+    "auth/too-many-requests":
+      "Too many attempts. Please try again later."
+  };
+
+  return errors[code] ||
+    "Something went wrong. Please try again.";
+}
+
+/* =====================================
+   INITIALIZE AUTHENTICATION
+===================================== */
+
+async function initializeAuthentication() {
+  try {
+    await setPersistence(auth, browserLocalPersistence);
+  } catch (error) {
+    console.error("Persistence error:", error);
+    showMessage("Unable to initialize your login session.");
+  }
+}
+
+initializeAuthentication();
 ```
