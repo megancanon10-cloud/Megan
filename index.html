@@ -5,8 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#eee8df">
-
-<title>MAISONÉ | Create Your Account</title>
+<title>MAISONÉ | Your Style, Your Story</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,11 +47,11 @@ body {
   background: var(--white);
   border-radius: 5px;
   overflow: hidden;
-  box-shadow: 0 25px 80px rgba(60, 43, 30, .12);
-  animation: fadeUp 1s ease both;
+  box-shadow: 0 25px 80px rgba(60,43,30,.12);
+  animation: fadeUp .9s ease both;
 }
 
-/* LEFT IMAGE */
+/* EDITORIAL IMAGE */
 
 .visual {
   position: relative;
@@ -76,8 +75,8 @@ body {
   inset: 0;
   background: linear-gradient(
     to top,
-    rgba(26, 20, 16, .78),
-    rgba(26, 20, 16, .05) 75%
+    rgba(26,20,16,.8),
+    rgba(26,20,16,.04) 75%
   );
 }
 
@@ -99,7 +98,7 @@ body {
 
 .visual-content h2 {
   font-family: 'Playfair Display', serif;
-  font-size: clamp(36px, 4vw, 53px);
+  font-size: clamp(36px,4vw,53px);
   line-height: 1.12;
   font-weight: 400;
   margin: 18px 0;
@@ -112,7 +111,7 @@ body {
   max-width: 310px;
 }
 
-/* RIGHT PANEL */
+/* FORM */
 
 .form-panel {
   display: flex;
@@ -261,7 +260,8 @@ body {
   transform: translateY(-2px);
 }
 
-.main-btn:disabled {
+.main-btn:disabled,
+.google-btn:disabled {
   opacity: .6;
   cursor: not-allowed;
   transform: none;
@@ -304,11 +304,6 @@ body {
 .google-btn:hover {
   border-color: var(--brown);
   background: #f9f5ef;
-}
-
-.google-btn:disabled {
-  opacity: .6;
-  cursor: not-allowed;
 }
 
 .google-btn img {
@@ -360,6 +355,8 @@ body {
   display: none !important;
 }
 
+/* ANIMATIONS */
+
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(25px); }
   to { opacity: 1; transform: translateY(0); }
@@ -375,41 +372,37 @@ body {
   to { transform: scale(1.09); }
 }
 
-@media(max-width: 850px) {
-  body {
-    padding: 15px;
-  }
+/* RESPONSIVE */
+
+@media(max-width:850px) {
+  body { padding: 15px; }
 
   .page {
     grid-template-columns: 1fr;
     max-width: 500px;
   }
 
-  .visual {
-    min-height: 270px;
-  }
+  .visual { min-height: 270px; }
 
   .visual-content {
     bottom: 25px;
     left: 25px;
   }
 
-  .visual-content h2 {
-    font-size: 34px;
-  }
+  .visual-content h2 { font-size: 34px; }
 
-  .form-panel {
-    padding: 45px 28px;
-  }
+  .form-panel { padding: 45px 28px; }
 }
 
-@media(max-width: 400px) {
-  .form-panel {
-    padding: 35px 20px;
-  }
+@media(max-width:400px) {
+  .form-panel { padding: 35px 20px; }
+  .heading h1 { font-size: 30px; }
+}
 
-  .heading h1 {
-    font-size: 30px;
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
   }
 }
 </style>
@@ -490,14 +483,12 @@ body {
               type="password"
               id="password"
               placeholder="Enter your password"
-              autocomplete="current-password"
+              autocomplete="new-password"
               required
             >
-            <button
-              type="button"
-              class="toggle-password"
-              data-target="password"
-            >SHOW</button>
+            <button type="button" class="toggle-password" data-target="password">
+              SHOW
+            </button>
           </div>
         </div>
 
@@ -510,11 +501,9 @@ body {
               placeholder="Confirm your password"
               autocomplete="new-password"
             >
-            <button
-              type="button"
-              class="toggle-password"
-              data-target="confirmPassword"
-            >SHOW</button>
+            <button type="button" class="toggle-password" data-target="confirmPassword">
+              SHOW
+            </button>
           </div>
         </div>
 
@@ -537,7 +526,7 @@ body {
       <div id="message" class="message" role="status" aria-live="polite"></div>
 
       <footer class="footer">
-        <p>Already exploring? <a href="https://megan-five.vercel.app/">Return to Maisoné</a></p>
+        <p>Discover your signature style.</p>
         <p style="margin-top:12px;">© 2026 MAISONÉ. ALL RIGHTS RESERVED.</p>
       </footer>
 
